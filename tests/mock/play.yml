@@ -1,0 +1,9 @@
+---
+- name: Drive the role against the mock API
+  hosts: billing
+  gather_facts: false
+  tasks:
+    - name: Run the role
+      ansible.builtin.include_role:
+        name: kenyawest.infra_billing.infra_billing
+        tasks_from: "{{ role_entry | default('main') }}"

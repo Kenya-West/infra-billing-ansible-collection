@@ -1,0 +1,98 @@
+---
+argument_specs:
+  main:
+    short_description: Read or reconcile infra-billing records
+    description:
+      - Runs on the controller and prints a credential-safe report.
+      - With C(infra_billing_action=read) the records are published in the C(infra_billing_gathered) fact.
+    options:
+      infra_billing_api_url:
+        type: str
+        required: true
+        description: Base URL of infra-billing, without the C(/api) suffix.
+      infra_billing_api_token:
+        type: str
+        no_log: true
+        description: API token. Defaults to the C(INFRA_BILLING_API_TOKEN) environment variable.
+      infra_billing_validate_certs:
+        type: bool
+        default: true
+        description: Whether to validate TLS certificates.
+      infra_billing_timeout:
+        type: int
+        default: 30
+        description: API request timeout in seconds.
+      infra_billing_allow_http:
+        type: bool
+        default: false
+        description: Allow unencrypted HTTP. For local tests only.
+      infra_billing_action:
+        type: str
+        choices: [read, reconcile]
+        default: read
+        description: Read all records, or apply the declared data.
+      infra_billing_catalog:
+        type: dict
+        default: {}
+        no_log: true
+        description: Provider catalog, keyed by provider identifier.
+      infra_billing_hosts:
+        type: list
+        elements: dict
+        default: []
+        description: Hosts to export, each with C(name), C(infrastructure), C(binding) and optionally C(country_code).
+      infra_billing_domains:
+        type: dict
+        default: {}
+        description: Domains to export, keyed by domain name.
+      infra_billing_domain_bindings:
+        type: dict
+        default: {}
+        description: Export settings keyed by domain name.
+      infra_billing_include_unused_accounts:
+        type: bool
+        default: true
+        description: Reconcile every catalog account, even ones no enabled host or domain uses.
+      infra_billing_rotate_credentials:
+        type: bool
+        default: false
+        description: Replace stored account secrets with the declared ones.
+      infra_billing_sync_all_accounts:
+        type: bool
+        default: false
+        description: Refresh every enabled connector account, even ones absent from the catalog.
+      infra_billing_sync_missing_services:
+        type: bool
+        default: true
+        description: Sync an account when an enabled connector service is missing.
+
+  pull:
+    short_description: Update existing host_vars files from infra-billing
+    description:
+      - Reads infra-billing and edits existing values only. Preview with C(--check --diff).
+    options:
+      infra_billing_api_url:
+        type: str
+        required: true
+        description: Base URL of infra-billing, without the C(/api) suffix.
+      infra_billing_api_token:
+        type: str
+        no_log: true
+        description: API token. Defaults to the C(INFRA_BILLING_API_TOKEN) environment variable.
+      infra_billing_validate_certs:
+        type: bool
+        default: true
+        description: Whether to validate TLS certificates.
+      infra_billing_timeout:
+        type: int
+        default: 30
+        description: API request timeout in seconds.
+      infra_billing_allow_http:
+        type: bool
+        default: false
+        description: Allow unencrypted HTTP. For local tests only.
+      infra_billing_pull_hosts:
+        type: list
+        elements: dict
+        default: []
+        description: Hosts to update, each with C(name) and C(file).

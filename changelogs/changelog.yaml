@@ -1,0 +1,15 @@
+ancestor: null
+releases:
+  1.0.0:
+    changes:
+      release_summary: Initial release. Follows the infra-billing 0.60.0 API.
+    fragments:
+    - 1.0.0.yml
+    modules:
+    - description: Pull billing data into existing host\_vars files.
+      name: pull
+      namespace: ''
+    - description: Read or reconcile infra\-billing records.
+      name: records
+      namespace: ''
+    release_date: '2026-12-25'

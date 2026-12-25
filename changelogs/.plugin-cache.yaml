@@ -1,0 +1,35 @@
+objects:
+  role:
+    infra_billing:
+      description: Read or reconcile infra-billing records
+      name: infra_billing
+      version_added: null
+plugins:
+  become: {}
+  cache: {}
+  callback: {}
+  cliconf: {}
+  connection: {}
+  eda_event_filter: {}
+  eda_event_source: {}
+  filter: {}
+  httpapi: {}
+  inventory: {}
+  lookup: {}
+  module:
+    pull:
+      description: Pull billing data into existing host_vars files
+      name: pull
+      namespace: ''
+      version_added: 1.0.0
+    records:
+      description: Read or reconcile infra-billing records
+      name: records
+      namespace: ''
+      version_added: 1.0.0
+  netconf: {}
+  shell: {}
+  strategy: {}
+  test: {}
+  vars: {}
+version: 1.0.0

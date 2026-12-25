@@ -1,0 +1,56 @@
+---
+- name: Read or reconcile infra-billing from the controller
+  kenyawest.infra_billing.records:
+    api_url: "{{ infra_billing_api_url }}"
+    token: "{{ infra_billing_api_token }}"
+    action: "{{ infra_billing_action }}"
+    catalog: "{{ infra_billing_catalog }}"
+    include_unused_accounts: "{{ infra_billing_include_unused_accounts }}"
+    hosts: "{{ infra_billing_hosts }}"
+    domains: "{{ infra_billing_domains }}"
+    domain_bindings: "{{ infra_billing_domain_bindings }}"
+    rotate_credentials: "{{ infra_billing_rotate_credentials }}"
+    sync_all_accounts: "{{ infra_billing_sync_all_accounts }}"
+    sync_missing_services: "{{ infra_billing_sync_missing_services }}"
+    validate_certs: "{{ infra_billing_validate_certs }}"
+    timeout: "{{ infra_billing_timeout }}"
+    allow_http: "{{ infra_billing_allow_http }}"
+  delegate_to: localhost
+  register: __infra_billing_result
+  # Defer only explicitly sanitized diagnostics and known partial sync failures.
+  # Raw results, credentials and unexpected failures remain private.
+  failed_when: >-
+    __infra_billing_result.failed | default(false)
+    and __infra_billing_result.sync_failed | default(0) | int == 0
+    and __infra_billing_result.public_error is not defined
+  no_log: true
+
+- name: Explain infra-billing validation or request failure
+  ansible.builtin.fail:
+    msg: "{{ __infra_billing_result.public_error }}"
+  when: __infra_billing_result.public_error is defined
+
+- name: Publish private read result
+  ansible.builtin.set_fact:
+    infra_billing_gathered: "{{ __infra_billing_result.gathered | default({}) }}"
+  no_log: true
+
+- name: Report billing changes (one operation per line)
+  ansible.builtin.debug:
+    msg: "{{ __infra_billing_report }}"
+  vars:
+    __infra_billing_counts: "{{ __infra_billing_result.counts }}"
+    __infra_billing_report: >-
+      {{ ['Billing server: ' ~ inventory_hostname ~ ' | ' ~ __infra_billing_result.report.mode]
+         + (['CREATE=' ~ __infra_billing_counts.creates ~ ' UPDATE=' ~ __infra_billing_counts.updates ~ ' SYNC=' ~ __infra_billing_counts.syncs]
+            + (__infra_billing_result.report.lines if __infra_billing_result.report.lines | length > 0 else ['No changes.'])
+            if infra_billing_action == 'reconcile' else
+            ['Read providers=' ~ __infra_billing_result.report.read.providers ~ ' accounts=' ~ __infra_billing_result.report.read.accounts
+             ~ ' services=' ~ __infra_billing_result.report.read.services ~ ' projects=' ~ __infra_billing_result.report.read.projects]) }}
+
+- name: Fail after reporting unsuccessful connector syncs
+  ansible.builtin.fail:
+    msg: >-
+      {{ __infra_billing_result.sync_failed }} infra-billing account sync(s) failed; remaining accounts were attempted.
+      See the FAILED account lines above and the account sync errors in infra-billing.
+  when: __infra_billing_result.sync_failed | default(0) | int > 0

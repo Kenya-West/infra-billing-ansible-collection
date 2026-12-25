@@ -1,0 +1,31 @@
+---
+namespace: kenyawest
+name: infra_billing
+version: 1.0.0
+readme: README.md
+authors:
+  - Kenya-West (https://github.com/Kenya-West)
+description: >-
+  Declarative management of infra-billing records (providers, accounts, hosts,
+  domains) over its HTTP API, and pulling billing data back into inventory.
+license:
+  - GPL-3.0-or-later
+tags:
+  - infra_billing
+  - billing
+  - infrastructure
+  - hosting
+  - vps
+  - domains
+  - inventory
+  - api
+repository: https://github.com/Kenya-West/infra-billing-ansible-collection
+documentation: https://github.com/Kenya-West/infra-billing-ansible-collection/blob/master/README.md
+homepage: https://github.com/Kenya-West/infra-billing-ansible-collection
+issues: https://github.com/Kenya-West/infra-billing-ansible-collection/issues
+build_ignore:
+  - tests/output
+  - .vscode
+  - .history
+  - .ansible
+  - "*.tar.gz"

@@ -1,0 +1,38 @@
+---
+# Pull only: infra-billing -> existing host_vars files, never the other way.
+- name: Read infra-billing services (GET only)
+  kenyawest.infra_billing.records:
+    api_url: "{{ infra_billing_api_url }}"
+    token: "{{ infra_billing_api_token }}"
+    action: read
+    validate_certs: "{{ infra_billing_validate_certs }}"
+    timeout: "{{ infra_billing_timeout }}"
+    allow_http: "{{ infra_billing_allow_http }}"
+  delegate_to: localhost
+  register: __infra_billing_pull_read
+  # Only the sanitized message below is printed; anything else stays private.
+  failed_when: >-
+    __infra_billing_pull_read.failed | default(false)
+    and __infra_billing_pull_read.public_error is not defined
+  no_log: true
+
+- name: Explain infra-billing request failure
+  ansible.builtin.fail:
+    msg: "{{ __infra_billing_pull_read.public_error }}"
+  when: __infra_billing_pull_read.public_error is defined
+
+- name: Pull billing data into existing host files
+  kenyawest.infra_billing.pull:
+    services: "{{ __infra_billing_pull_read.gathered.services }}"
+    hosts: "{{ infra_billing_pull_hosts }}"
+  delegate_to: localhost
+  register: __infra_billing_pull_result
+
+- name: Report pull (one line per change, skip or warning)
+  ansible.builtin.debug:
+    msg: >-
+      {{ ['Billing server: ' ~ inventory_hostname ~ ' | ' ~ ('check mode, nothing written' if ansible_check_mode else 'apply')
+          ~ ' | hosts=' ~ __infra_billing_pull_result.counts.hosts ~ ' changed=' ~ __infra_billing_pull_result.counts.changed
+          ~ ' skipped=' ~ __infra_billing_pull_result.counts.skipped
+          ~ ' billing_services_without_host=' ~ __infra_billing_pull_result.counts.billing_services_without_host]
+         + (__infra_billing_pull_result.lines if __infra_billing_pull_result.lines | length > 0 else ['No changes.']) }}

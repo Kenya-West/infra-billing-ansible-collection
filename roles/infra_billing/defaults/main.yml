@@ -1,0 +1,27 @@
+---
+# infra_billing_api_url is required and has no default.
+infra_billing_api_token: "{{ lookup('ansible.builtin.env', 'INFRA_BILLING_API_TOKEN') }}"
+# read or reconcile
+infra_billing_action: read
+
+# Desired state. See the collection README for the data model.
+infra_billing_catalog: {}
+infra_billing_hosts: []
+infra_billing_domains: {}
+infra_billing_domain_bindings: {}
+
+# Reconcile every catalog account, even ones no enabled host or domain uses.
+infra_billing_include_unused_accounts: true
+infra_billing_rotate_credentials: false
+# Refresh every enabled connector account, even ones absent from the catalog.
+infra_billing_sync_all_accounts: false
+# Sync an account only when an enabled connector service is missing.
+infra_billing_sync_missing_services: true
+
+infra_billing_validate_certs: true
+infra_billing_timeout: 30
+# Local tests only.
+infra_billing_allow_http: false
+
+# tasks_from: pull - list of {name, file} to update from infra-billing.
+infra_billing_pull_hosts: []

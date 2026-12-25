@@ -1,0 +1,19 @@
+======================================
+kenyawest.infra\_billing Release Notes
+======================================
+
+.. contents:: Topics
+
+v1.0.0
+======
+
+Release Summary
+---------------
+
+Initial release. Follows the infra-billing 0.60.0 API.
+
+New Modules
+-----------
+
+- kenyawest.infra_billing.pull - Pull billing data into existing host\_vars files.
+- kenyawest.infra_billing.records - Read or reconcile infra\-billing records.
