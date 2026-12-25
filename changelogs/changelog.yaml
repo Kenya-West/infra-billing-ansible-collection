@@ -13,3 +13,11 @@ releases:
       name: records
       namespace: ''
     release_date: '2026-12-25'
+  1.0.1:
+    changes:
+      bugfixes:
+      - infra_billing role - add the README that Ansible Galaxy requires to import
+        the collection.
+    fragments:
+    - role-readme.yml
+    release_date: '2026-12-25'

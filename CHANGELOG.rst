@@ -4,6 +4,14 @@ kenyawest.infra\_billing Release Notes
 
 .. contents:: Topics
 
+v1.0.1
+======
+
+Bugfixes
+--------
+
+- infra_billing role - add the README that Ansible Galaxy requires to import the collection.
+
 v1.0.0
 ======
 

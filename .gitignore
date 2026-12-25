@@ -29,3 +29,4 @@ temp/**/*
 # ansible-test artifacts and built collection tarballs
 tests/output/
 kenyawest-infra_billing-*.tar.gz
+importer_result.json

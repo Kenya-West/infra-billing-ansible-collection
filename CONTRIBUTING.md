@@ -40,10 +40,12 @@ or raw API errors. The tests assert this.
 2. Run `uvx antsibull-changelog release`.
 3. Commit, tag `vX.Y.Z`, push both, and wait for CI.
 4. Create the GitHub release: `gh release create vX.Y.Z --generate-notes`.
-5. Publish the tagged commit:
+5. Publish the tagged commit. The importer runs the same checks as Galaxy,
+   which rejects a collection only after the upload:
 
    ```bash
    ansible-galaxy collection build
+   uvx --with ansible-core --from galaxy-importer python -m galaxy_importer.main kenyawest-infra_billing-X.Y.Z.tar.gz
    ansible-galaxy collection publish kenyawest-infra_billing-X.Y.Z.tar.gz --token <galaxy-api-key>
    ```
 
