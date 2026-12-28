@@ -484,6 +484,16 @@ class BillingSyncTests(unittest.TestCase):
             self.run_action(params(catalog=catalog), api, check=True)
         self.assertEqual(api.calls, [])
 
+    def test_base_url_is_sent_only_to_drivers_that_store_it(self):
+        from ansible_collections.kenyawest.infra_billing.plugins.plugin_utils.model import connector_payload as adapt
+        url = {'baseUrl': 'https://my.senko.digital'}
+        self.assertEqual(adapt('senko', url, 'vendor/main'), {})
+        self.assertEqual(adapt('billmgr', url, 'vendor/main'), url)
+        self.assertEqual(adapt('ishosting', {'baseUrl': 'https://my.ishosting.io/'}, 'vendor/main'),
+                         {'baseUrl': 'https://api.ishosting.io'})
+        with self.assertRaisesRegex(ValueError, 'Serverspace'):
+            adapt('serverspace', {'baseUrl': 'https://other.example'}, 'vendor/main')
+
     def test_rejected_create_names_the_account_without_request_data(self):
         api = FakeAPI()
 
@@ -502,6 +512,11 @@ class BillingSyncTests(unittest.TestCase):
         require = billing.require_create_credentials
         for kind in ('netangels', 'hostup', 'datapacket', 'gcore', 'nodehost', 'ishosting'):
             require(kind, {'token': 'x'})
+        for kind in ('ruvds', 'akenai', 'ultahost', 'h2nexus', 'senko', 'gigahost', 'serverspace'):
+            require(kind, {'token': 'x'})
+        require('cloudru', {'accountId': 'x', 'token': 'x', 'secretKey': 'x'})
+        require('googlecloud', {'accountId': 'x', 'projectName': 'x', 'token': 'x'})
+        require('vkcloud', {'accountId': 'x', 'username': 'x', 'password': 'x'})
         require('tubehosting', {'username': 'x', 'password': 'x'})
         require('aws', {'token': 'x', 'secretKey': 'x'})
         with self.assertRaisesRegex(ValueError, 'secretKey'):

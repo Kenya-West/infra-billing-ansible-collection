@@ -21,3 +21,14 @@ releases:
     fragments:
     - role-readme.yml
     release_date: '2026-12-25'
+  1.0.2:
+    changes:
+      bugfixes:
+      - records - stop sending ``api_url`` to drivers that do not store it, which
+        planned an update on every run.
+      minor_changes:
+      - records - support the infra-billing 0.70.0 drivers ruvds, akenai, googlecloud,
+        cloudru, vkcloud, ultahost, h2nexus, senko, gigahost and serverspace.
+    fragments:
+    - drivers-0.70.yml
+    release_date: '2026-12-28'

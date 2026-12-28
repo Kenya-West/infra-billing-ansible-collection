@@ -15,8 +15,11 @@ from urllib.parse import urlsplit
 
 
 KINDS = set('timeweb hetzner hostkey netcup hostbill billmgr selectel 4vps netlen beget porkbun spaceship vultr linode '
-            'aeza vdsina cloudflare stormwall netangels yandex doubleservers openrouter hostup hostvds datapacket '
-            'tubehosting gcore nodehost ishosting aws manual'.split())
+            'aeza vdsina ruvds cloudflare stormwall netangels yandex doubleservers openrouter hostup hostvds datapacket '
+            'tubehosting gcore nodehost ishosting akenai aws googlecloud cloudru vkcloud ultahost h2nexus senko '
+            'gigahost serverspace manual'.split())
+# The only connectors that store a base URL; the others drop it, so sending it would differ on every run.
+BASE_URL_KINDS = {'billmgr', 'hostbill', 'hostvds', 'vdsina', 'aeza', 'ishosting', 'serverspace'}
 CREDENTIALS = {
     'token': 'token', 'username': 'username', 'password': 'password',
     'totp_secret': 'totpSecret', 'api_password': 'apiPassword',
@@ -27,6 +30,10 @@ CREDENTIALS = {
 SECRET_FLAGS = {'token': 'hasToken', 'password': 'hasPassword',
                 'totpSecret': 'hasTotpSecret', 'apiPassword': 'hasApiPassword',
                 'secretKey': 'hasSecretKey', 'webPassword': 'hasWebPassword'}
+# infra-billing refuses any other ishosting or Serverspace URL.
+ISHOSTING_URLS = ('https://api.ishosting.com', 'https://api.ishosting.io')
+SERVERSPACE_URLS = tuple('https://api.serverspace.' + zone
+                         for zone in ('io', 'kz', 'ru', 'us', 'by', 'com.br', 'com.tr'))
 # infra-billing refuses any other HostVDS brand URL.
 HOSTVDS_URLS = ('https://hostvds.com', 'https://cloudcore.ru')
 
@@ -175,6 +182,9 @@ def require_create_credentials(kind, body, context='new API account'):
         'porkbun': ('token', 'secretKey'), 'spaceship': ('token', 'secretKey'),
         '4vps': ('panelId', 'token'), 'aws': ('token', 'secretKey'),
         'hostvds': ('username', 'password'), 'tubehosting': ('username', 'password'),
+        'cloudru': ('accountId', 'token', 'secretKey'),
+        'googlecloud': ('accountId', 'projectName', 'token'),
+        'vkcloud': ('accountId', 'username', 'password'),
     }.get(kind, ('token',))
     missing = [field for field in required if not body.get(field)]
     require(not missing, context + ' needs creation credentials/settings: ' + ', '.join(missing)
@@ -186,6 +196,21 @@ def connector_payload(kind, payload, context):
     if kind != 'hostvds':
         require(not {'email', 'webPassword'} & set(payload),
                 context + ': credentials email and web_password are supported only by driver hostvds')
+        if 'baseUrl' not in payload:
+            return payload
+        if kind not in BASE_URL_KINDS:
+            return {key: value for key, value in payload.items() if key != 'baseUrl'}
+        # infra-billing stores these normalized.
+        if kind == 'serverspace':
+            payload = dict(payload, baseUrl=payload['baseUrl'].rstrip('/'))
+            require(payload['baseUrl'] in SERVERSPACE_URLS,
+                    context + ': Serverspace connection.api_url must be one of ' + ', '.join(SERVERSPACE_URLS))
+        if kind == 'ishosting':
+            normalized = re.sub(r'^https://my\.ishosting\.', 'https://api.ishosting.',
+                                payload['baseUrl'].rstrip('/').lower())
+            payload = dict(payload, baseUrl=normalized)
+            require(normalized in ISHOSTING_URLS,
+                    context + ': ishosting connection.api_url must be ' + ' or '.join(ISHOSTING_URLS))
         return payload
     # The website sign-in is optional, but infra-billing accepts only the whole
     # pair and silently drops a TOTP seed without it.

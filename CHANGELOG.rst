@@ -4,6 +4,19 @@ kenyawest.infra\_billing Release Notes
 
 .. contents:: Topics
 
+v1.0.2
+======
+
+Minor Changes
+-------------
+
+- records - support the infra-billing 0.70.0 drivers ruvds, akenai, googlecloud, cloudru, vkcloud, ultahost, h2nexus, senko, gigahost and serverspace.
+
+Bugfixes
+--------
+
+- records - stop sending ``api_url`` to drivers that do not store it, which planned an update on every run.
+
 v1.0.1
 ======
 

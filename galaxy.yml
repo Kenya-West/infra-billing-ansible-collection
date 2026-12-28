@@ -1,7 +1,7 @@
 ---
 namespace: kenyawest
 name: infra_billing
-version: 1.0.1
+version: 1.0.2
 readme: README.md
 authors:
   - Kenya-West (https://github.com/Kenya-West)

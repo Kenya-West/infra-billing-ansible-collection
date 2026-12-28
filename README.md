@@ -19,7 +19,7 @@ Everything runs on the controller; managed hosts are never contacted.
 
 ## Compatibility
 
-Connector kinds and credential rules follow the **infra-billing 0.60.0** API.
+Connector kinds and credential rules follow the **infra-billing 0.70.0** API.
 Requires ansible-core 2.15 or newer and Python 3.9 or newer on the controller.
 
 ## Installation
@@ -118,11 +118,20 @@ A new account needs `token`, except:
 | `beget`, `doubleservers`, `hostvds`, `tubehosting` | `username`, `password` |
 | `selectel` | `account_id`, `username`, `password` |
 | `porkbun`, `spaceship`, `aws` | `token`, `secret_key` |
+| `cloudru` | `account_id` (agreement ID), `token` (key ID), `secret_key` |
+| `googlecloud` | `account_id` (BigQuery export table), `project_name`, `token` (service account JSON key) |
+| `vkcloud` | `account_id` (project ID), `username`, `password` |
 | `4vps` | `panel_id`, `token` |
 
 For `hostvds`, `email` and `web_password` are optional but go together, and
 `totp_secret` needs both. `api_url` may only be `https://hostvds.com` or
 `https://cloudcore.ru`.
+
+`project_name` is optionally the Object Storage tenant for `cloudru` and the
+billing project PID for `vkcloud`.
+
+`api_url` is sent only for `billmgr`, `hostbill`, `hostvds`, `vdsina`, `aeza`,
+`ishosting` and `serverspace`; infra-billing does not store it for other drivers.
 
 The API never returns secrets, so stored ones are left alone and only missing
 ones are sent. Set `infra_billing_rotate_credentials: true` to replace them.
