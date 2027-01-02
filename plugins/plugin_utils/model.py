@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 KINDS = set('timeweb hetzner hostkey netcup hostbill billmgr selectel 4vps netlen beget porkbun spaceship vultr linode '
             'aeza vdsina ruvds cloudflare stormwall netangels yandex doubleservers openrouter hostup hostvds datapacket '
             'tubehosting gcore nodehost ishosting akenai aws googlecloud cloudru vkcloud ultahost h2nexus senko '
-            'gigahost serverspace manual'.split())
+            'gigahost serverspace 1cent manual'.split())
 # The only connectors that store a base URL; the others drop it, so sending it would differ on every run.
 BASE_URL_KINDS = {'billmgr', 'hostbill', 'hostvds', 'vdsina', 'aeza', 'ishosting', 'serverspace'}
 CREDENTIALS = {
@@ -181,7 +181,7 @@ def require_create_credentials(kind, body, context='new API account'):
         'selectel': ('accountId', 'username', 'password'),
         'porkbun': ('token', 'secretKey'), 'spaceship': ('token', 'secretKey'),
         '4vps': ('panelId', 'token'), 'aws': ('token', 'secretKey'),
-        'hostvds': ('username', 'password'), 'tubehosting': ('username', 'password'),
+        'hostvds': ('username', 'password'),
         'cloudru': ('accountId', 'token', 'secretKey'),
         'googlecloud': ('accountId', 'projectName', 'token'),
         'vkcloud': ('accountId', 'username', 'password'),
@@ -193,6 +193,11 @@ def require_create_credentials(kind, body, context='new API account'):
 
 def connector_payload(kind, payload, context):
     """Connector-specific rules for credentials infra-billing would drop or rewrite."""
+    if kind == 'tubehosting':
+        # Only an API key is stored. A panel login is ignored and no longer returned, so
+        # sending it would differ on every run.
+        payload = {key: value for key, value in payload.items()
+                   if key not in ('username', 'password', 'totpSecret')}
     if kind != 'hostvds':
         require(not {'email', 'webPassword'} & set(payload),
                 context + ': credentials email and web_password are supported only by driver hostvds')

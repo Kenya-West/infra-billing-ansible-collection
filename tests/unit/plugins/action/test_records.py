@@ -494,6 +494,14 @@ class BillingSyncTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Serverspace'):
             adapt('serverspace', {'baseUrl': 'https://other.example'}, 'vendor/main')
 
+    def test_tubehosting_sends_only_the_api_key(self):
+        legacy = {'username': 'x', 'password': 'y', 'totpSecret': 'z'}
+        self.assertEqual(billing.model.connector_payload('tubehosting', dict(legacy, token='t'), 'vendor/main'),
+                         {'token': 't'})
+        with self.assertRaisesRegex(ValueError, 'token'):
+            billing.require_create_credentials(
+                'tubehosting', billing.model.connector_payload('tubehosting', legacy, 'vendor/main'))
+
     def test_rejected_create_names_the_account_without_request_data(self):
         api = FakeAPI()
 
@@ -512,12 +520,12 @@ class BillingSyncTests(unittest.TestCase):
         require = billing.require_create_credentials
         for kind in ('netangels', 'hostup', 'datapacket', 'gcore', 'nodehost', 'ishosting'):
             require(kind, {'token': 'x'})
-        for kind in ('ruvds', 'akenai', 'ultahost', 'h2nexus', 'senko', 'gigahost', 'serverspace'):
+        for kind in ('ruvds', 'akenai', 'ultahost', 'h2nexus', 'senko', 'gigahost', 'serverspace',
+                     '1cent', 'tubehosting'):
             require(kind, {'token': 'x'})
         require('cloudru', {'accountId': 'x', 'token': 'x', 'secretKey': 'x'})
         require('googlecloud', {'accountId': 'x', 'projectName': 'x', 'token': 'x'})
         require('vkcloud', {'accountId': 'x', 'username': 'x', 'password': 'x'})
-        require('tubehosting', {'username': 'x', 'password': 'x'})
         require('aws', {'token': 'x', 'secretKey': 'x'})
         with self.assertRaisesRegex(ValueError, 'secretKey'):
             require('aws', {'token': 'x'})

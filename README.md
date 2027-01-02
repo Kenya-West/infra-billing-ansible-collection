@@ -19,7 +19,7 @@ Everything runs on the controller; managed hosts are never contacted.
 
 ## Compatibility
 
-Connector kinds and credential rules follow the **infra-billing 0.70.0** API.
+Connector kinds and credential rules follow the **infra-billing 0.73.0** API.
 Requires ansible-core 2.15 or newer and Python 3.9 or newer on the controller.
 
 ## Installation
@@ -115,7 +115,7 @@ A new account needs `token`, except:
 | --- | --- |
 | `manual` | nothing |
 | `billmgr`, `hostbill` | `api_url`, `username`, `password` |
-| `beget`, `doubleservers`, `hostvds`, `tubehosting` | `username`, `password` |
+| `beget`, `doubleservers`, `hostvds` | `username`, `password` |
 | `selectel` | `account_id`, `username`, `password` |
 | `porkbun`, `spaceship`, `aws` | `token`, `secret_key` |
 | `cloudru` | `account_id` (agreement ID), `token` (key ID), `secret_key` |
@@ -126,6 +126,9 @@ A new account needs `token`, except:
 For `hostvds`, `email` and `web_password` are optional but go together, and
 `totp_secret` needs both. `api_url` may only be `https://hostvds.com` or
 `https://cloudcore.ru`.
+
+`tubehosting` takes an API key in `token`. A `username`, `password` or
+`totp_secret` left over from an older catalog is not sent.
 
 `project_name` is optionally the Object Storage tenant for `cloudru` and the
 billing project PID for `vkcloud`.

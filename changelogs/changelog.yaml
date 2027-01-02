@@ -32,3 +32,14 @@ releases:
     fragments:
     - drivers-0.70.yml
     release_date: '2026-12-28'
+  1.0.3:
+    changes:
+      breaking_changes:
+      - records - driver ``tubehosting`` now needs an API key in ``token`` to create
+        an account, as infra-billing 0.72.0 does. ``username``, ``password`` and ``totp_secret``
+        are no longer sent.
+      minor_changes:
+      - records - support the ``1cent`` (1Cent.host) driver of infra-billing 0.73.0.
+    fragments:
+    - drivers-0.73.yml
+    release_date: '2027-01-02'

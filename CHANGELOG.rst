@@ -4,6 +4,19 @@ kenyawest.infra\_billing Release Notes
 
 .. contents:: Topics
 
+v1.0.3
+======
+
+Minor Changes
+-------------
+
+- records - support the ``1cent`` (1Cent.host) driver of infra-billing 0.73.0.
+
+Breaking Changes / Porting Guide
+--------------------------------
+
+- records - driver ``tubehosting`` now needs an API key in ``token`` to create an account, as infra-billing 0.72.0 does. ``username``, ``password`` and ``totp_secret`` are no longer sent.
+
 v1.0.2
 ======
 
